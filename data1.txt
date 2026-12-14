@@ -1,0 +1,547 @@
+# --- 1. DATA TYPES ---
+x = 5.6                # Numeric (decimal)
+print(class(x))        # Check class
+print(typeof(x))       # Check storage type
+
+y = 5                  # Numeric (default for numbers)
+print(class(y))
+print(typeof(y))
+print(is.integer(y))   # FALSE (stored as double)
+
+x = as.integer(5)      # Convert to integer
+print(class(x))
+print(typeof(x))
+
+y = 5L                 # Integer using 'L' suffix
+print(class(y))
+print(typeof(y))
+
+x = 4; y = 3
+z = x > y              # Logical comparison (TRUE)
+print(z)
+print(class(z))
+print(typeof(z))
+
+x = 4 + 3i             # Complex number
+print(class(x))
+print(typeof(x))
+
+char = "Mumbai University"  # Character string
+print(class(char))
+print(typeof(char))
+
+# --- 2. DIRECTORY & FILE I/O ---
+dir.create("D:/dataset", showWarnings = FALSE, recursive = TRUE)
+setwd("D:/dataset")    # Set working folder
+getwd()                # Verify current path
+
+# Create sample input files
+sample_rec <- data.frame(id = c(1, 2), name = c("Jatin", "Mohan"), marks = c(85, 90))
+write.table(sample_rec, "record.txt", row.names = FALSE)
+write.csv(sample_rec, "record.csv", row.names = FALSE)
+
+# Read text and CSV files
+record_data <- read.table("D:/dataset/record.txt", header = TRUE)
+head(record_data)
+
+record_csv <- read.csv("D:/dataset/record.csv")
+head(record_csv)
+
+# Write data frames to files
+x <- data.frame(name = "Ishita", department = "IT")
+write.table(x, file = "data.csv", sep = ",")
+
+y <- data.frame(name = "Ankita", department = "HR")
+write.table(y, "D:/dataset/mydata.txt", sep = "\t")
+
+z <- data.frame(a = 10, b = 40, c = pi)
+write.csv(z, file = "sample.csv")
+
+# --- 3. PACKAGES ---
+.libPaths()            # Library folder paths
+library()              # List installed packages
+search()               # List loaded packages
+# install.packages("XML")
+library(XML)           # Load XML package
+
+
+Practical 05: Data Preprocessing in R
+# Create folder and sample CSV with missing values
+dir.create("D:/datasets", showWarnings = FALSE, recursive = TRUE)
+setwd("D:/datasets")
+
+raw_data <- data.frame(
+  Country = c("France", "Spain", "Germany", "Spain", "Germany", "France", "Spain"),
+  Age = c(44, 27, 30, 38, 40, 35, NA),
+  Salary = c(72000, 48000, 54000, 61000, NA, 58000, 52000),
+  Purchased = c("No", "Yes", "No", "No", "Yes", "Yes", "No")
+)
+write.csv(raw_data, "dataset.csv", row.names = FALSE)
+
+# Import dataset
+dataset <- read.csv("dataset.csv")
+print(dataset)
+
+# Replace NA values with column mean
+dataset$Age <- ifelse(is.na(dataset$Age),
+                      ave(dataset$Age, FUN = function(x) mean(x, na.rm = TRUE)),
+                      dataset$Age)
+
+dataset$Salary <- ifelse(is.na(dataset$Salary),
+                         ave(dataset$Salary, FUN = function(x) mean(x, na.rm = TRUE)),
+                         dataset$Salary)
+print(dataset)
+
+# Encode categorical column ('No' -> 0, 'Yes' -> 1)
+dataset$Purchased <- factor(dataset$Purchased,
+                            levels = c('No', 'Yes'),
+                            labels = c(0, 1))
+print(dataset)
+
+
+
+Practical 06: Linear Regression
+# Height (x) and Weight (y) data
+x <- c(151, 174, 138, 186, 128, 136, 179, 163, 152, 131)
+y <- c(63, 81, 56, 91, 47, 57, 76, 72, 62, 48)
+
+# Fit linear model & print coefficients
+relation <- lm(y ~ x)
+print(relation)
+print(summary(relation))   # Model statistics & R-squared
+
+# Predict weight for height = 170 cm
+a <- data.frame(x = 170)
+result <- predict(relation, a)
+print(result)
+
+# Display plot in RStudio
+plot(y, x, col = "blue", main = "Height & Weight Regression",
+     abline(lm(x ~ y)), cex = 1.3, pch = 16,
+     xlab = "Weight in kg", ylab = "Height in cm")
+
+# Save plot as PNG
+png(file = "linearregression.png")
+plot(y, x, col = "blue", main = "Height & Weight Regression",
+     abline(lm(x ~ y)), cex = 1.3, pch = 16,
+     xlab = "Weight in kg", ylab = "Height in cm")
+dev.off()
+
+
+
+Practical 07: Naïve Bayesian Classification
+# install.packages(c("e1071", "caTools", "caret"))
+library(e1071)         # Naive Bayes
+library(caTools)       # Data splitting
+library(caret)         # Confusion matrix
+
+data(iris)
+str(iris)
+
+# Split into train (70%) and test (30%)
+split <- sample.split(iris, SplitRatio = 0.7)
+train_cl <- subset(iris, split == "TRUE")
+test_cl <- subset(iris, split == "FALSE")
+
+# Feature scaling
+train_scale <- scale(train_cl[, 1:4])
+test_scale <- scale(test_cl[, 1:4])
+
+# Train Naive Bayes classifier
+set.seed(120)
+classifier_cl <- naiveBayes(Species ~ ., data = train_cl)
+classifier_cl
+
+# Predict & evaluate
+y_pred <- predict(classifier_cl, newdata = test_cl)
+cm <- table(test_cl$Species, y_pred)
+cm
+confusionMatrix(cm)
+
+
+
+
+Practical 08: K-Nearest Neighbor (KNN) Classification
+# install.packages(c("e1071", "caTools", "class", "ggplot2"))
+library(e1071)
+library(caTools)
+library(class)         # KNN function
+library(ggplot2)       # Plotting
+
+data(iris)
+str(iris)
+head(iris)
+
+# Split & standardize numeric columns
+split <- sample.split(iris, SplitRatio = 0.7)
+train_cl <- subset(iris, split == "TRUE")
+test_cl <- subset(iris, split == "FALSE")
+
+train_scale <- scale(train_cl[, 1:4])
+test_scale <- scale(test_cl[, 1:4])
+head(train_scale)
+head(test_scale)
+
+# Fit KNN (k = 1) & confusion matrix
+classifier_knn <- knn(train = train_scale,
+                      test = test_scale,
+                      cl = train_cl$Species,
+                      k = 1)
+classifier_knn
+
+cm <- table(test_cl$Species, classifier_knn)
+cm
+
+# Test accuracy for K = 1, 3, 5, 7, 15, 19
+k_values <- c(1, 3, 5, 7, 15, 19)
+accuracy_values <- sapply(k_values, function(k) {
+  pred <- knn(train = train_scale, test = test_scale, cl = train_cl$Species, k = k)
+  acc <- 1 - mean(pred != test_cl$Species)
+  print(paste("K =", k, "| Accuracy =", round(acc, 4)))
+  return(acc)
+})
+
+# Plot K vs. Accuracy
+accuracy_data <- data.frame(K = k_values, Accuracy = accuracy_values)
+ggplot(accuracy_data, aes(x = K, y = Accuracy)) +
+  geom_line(color = "lightblue", size = 1) +
+  geom_point(color = "lightgreen", size = 3) +
+  labs(title = "Model Accuracy for Different K Values",
+       x = "Number of Neighbors (K)",
+       y = "Accuracy") +
+  theme_minimal()
+
+
+
+
+Practical 09: Decision Tree Classification (ID3 & C4.5)
+# --- PART A: ID3 (rpart) ---
+# install.packages(c("rpart", "rpart.plot"))
+library(rpart)
+library(rpart.plot)
+
+data(iris)
+
+# Build & plot tree
+iris_rpart <- rpart(Species ~ ., data = iris, method = "class")
+rpart.plot(iris_rpart, fallen.leaves = TRUE, type = 3, extra = 101)
+
+# Predict & check accuracy
+predictions_rpart <- predict(iris_rpart, newdata = iris, type = "class")
+confusion_matrix_rpart <- table(predictions_rpart, iris$Species)
+accuracy_rpart <- sum(diag(confusion_matrix_rpart)) / sum(confusion_matrix_rpart)
+print(paste("Rpart Accuracy:", round(accuracy_rpart, 4)))
+
+# --- PART B: C4.5 (C5.0) ---
+# install.packages(c("C50", "caret"))
+library(C50)
+library(caret)
+
+data(iris)
+
+# Train, summarize & plot C4.5 tree
+model_c45 <- C5.0(Species ~ ., data = iris)
+summary(model_c45)
+plot(model_c45)
+
+# Predict & check accuracy
+predictions <- predict(model_c45, iris)
+print(head(predictions))
+
+confusion_matrix <- table(predictions, iris$Species)
+print(confusion_matrix)
+
+accuracy <- sum(diag(confusion_matrix)) / sum(confusion_matrix)
+print(paste("Accuracy:", accuracy))
+
+# 10-fold cross-validation
+train_control <- trainControl(method = "cv", number = 10)
+cv_model <- train(Species ~ ., data = iris, method = "C5.0", trControl = train_control)
+print(cv_model)
+
+
+
+
+Practical 10: Apriori Algorithm (Market Basket Analysis)
+# install.packages(c("arules", "arulesViz", "RColorBrewer"))
+library(arules)        # Apriori & Groceries data
+library(arulesViz)     # Rule visualization
+library(RColorBrewer)  # Color palettes
+
+data("Groceries")      # Load transaction dataset
+
+# Mine rules (support >= 0.01, confidence >= 0.2)
+rules <- apriori(Groceries, parameter = list(supp = 0.01, conf = 0.2))
+
+# Inspect top 10 rules
+inspect(rules[1:10])
+
+# Plot top 20 frequent items
+arules::itemFrequencyPlot(Groceries, topN = 20,
+                          col = brewer.pal(8, 'Pastel2'),
+                          main = 'Relative Item Frequency Plot',
+                          type = "relative",
+                          ylab = "Item Frequency (Relative)")
+
+
+
+
+
+Practical 11: K-Means Clustering
+library(cluster)       # For clusplot()
+
+data(iris)
+str(iris)
+iris_1 <- iris[, -5]   # Remove target Species column
+
+# Fit K-Means (3 clusters)
+set.seed(240)
+kmeans.re <- kmeans(iris_1, centers = 3, nstart = 20)
+kmeans.re
+
+kmeans.re$cluster      # View cluster assignments
+cm <- table(iris$Species, kmeans.re$cluster)
+cm                     # Compare with actual species
+
+# Scatter plots
+plot(iris_1[c("Sepal.Length", "Sepal.Width")])
+plot(iris_1[c("Sepal.Length", "Sepal.Width")], col = kmeans.re$cluster)
+plot(iris_1[c("Sepal.Length", "Sepal.Width")],
+     col = kmeans.re$cluster,
+     main = "K-means with 3 clusters")
+
+# Overlay cluster centers
+kmeans.re$centers
+kmeans.re$centers[, c("Sepal.Length", "Sepal.Width")]
+points(kmeans.re$centers[, c("Sepal.Length", "Sepal.Width")],
+       col = 1:3, pch = 8, cex = 3)
+
+# Plot cluster ellipses
+y_kmeans <- kmeans.re$cluster
+clusplot(iris_1[, c("Sepal.Length", "Sepal.Width")],
+         y_kmeans,
+         lines = 0,
+         shade = TRUE,
+         color = TRUE,
+         labels = 2,
+         plotchar = FALSE,
+         span = TRUE,
+         main = paste("Cluster iris"),
+         xlab = 'Sepal.Length',
+         ylab = 'Sepal.Width')
+
+
+
+
+
+Practical 12: Agglomerative Hierarchical Clustering
+# install.packages("dplyr")
+library(dplyr)
+
+head(mtcars)           # Preview dataset
+
+# Compute Euclidean distance matrix
+distance_mat <- dist(mtcars, method = 'euclidean')
+distance_mat
+
+# Build & plot dendrogram (complete linkage)
+Hierar_cl <- hclust(distance_mat, method = "complete")
+plot(Hierar_cl)
+
+# Cut tree into 3 clusters & draw boxes
+abline(h = 110, col = "green")
+fit <- cutree(Hierar_cl, k = 3)
+fit
+table(fit)
+rect.hclust(Hierar_cl, k = 3, border = "green")
+
+
+
+
+
+Part 2: MySQL Practicals (Practicals 01–03)
+CREATE DATABASE IF NOT EXISTS adbms_lab;
+USE adbms_lab;
+
+-- 1. Base table & constraints
+CREATE TABLE employee116 (
+    emp_id INT,
+    emp_name VARCHAR(10),
+    salary INT
+);
+
+INSERT INTO employee116 (emp_id, emp_name, salary) VALUES (101, 'jatin', 800000);
+INSERT INTO employee116 (emp_id, emp_name, salary) VALUES (102, 'mohan', 34002), (103, 'krishna', 95621);
+INSERT INTO employee116 (emp_id, emp_name, salary) VALUES
+(104, 'krish', 98021), (105, 'ram', 95541), (106, 'kuldeep', 85021),
+(107, 'shaam', 450241), (108, 'anil', 85713), (109, 'ameen', 45231), (110, 'damneet', 564553);
+
+SELECT * FROM employee116;
+
+ALTER TABLE employee116 ADD mob_no BIGINT;
+UPDATE employee116 SET emp_name = 'krish' WHERE emp_id = 104;
+UPDATE employee116 SET mob_no = 545656547 WHERE emp_id = 105;
+
+CREATE TABLE demo (emp_name VARCHAR(20), salary INT);
+INSERT INTO demo (emp_name, salary) VALUES ('jatin', 3433), ('santosh', 6783);
+ALTER TABLE demo ADD CONSTRAINT check1 CHECK (salary > 1000 AND salary <= 100000);
+
+SELECT * FROM employee116;
+SELECT * FROM demo;
+
+-- 2. Hash Partitioning (4 partitions)
+CREATE TABLE emp_hash116 (
+    emp_id INT,
+    emp_name VARCHAR(20),
+    salary INT
+) PARTITION BY HASH(emp_id) PARTITIONS 4;
+
+INSERT INTO emp_hash116 VALUES
+(101, 'jatin', 800000), (102, 'mohan', 34002),
+(103, 'krishna', 95621), (104, 'krish', 98021);
+SELECT * FROM emp_hash116 PARTITION (p1);
+
+-- 3. Range Partitioning (by date)
+CREATE TABLE sales_range116 (
+    salesman_name VARCHAR(30),
+    salesman_id INT,
+    sales_amount INT,
+    sales_date DATE
+) PARTITION BY RANGE (TO_DAYS(sales_date)) (
+    PARTITION sales_jan2000 VALUES LESS THAN (TO_DAYS('2000-02-01')),
+    PARTITION sales_feb2000 VALUES LESS THAN (TO_DAYS('2000-03-01')),
+    PARTITION sales_mar2000 VALUES LESS THAN (TO_DAYS('2000-04-01')),
+    PARTITION sales_apr2000 VALUES LESS THAN (TO_DAYS('2000-05-01')),
+    PARTITION sales_max VALUES LESS THAN MAXVALUE
+);
+
+DESC sales_range116;
+INSERT INTO sales_range116 VALUES ('Jatin', 1, 5000, '2000-01-15'), ('Mohan', 2, 7000, '2000-02-20'), ('Krishna', 3, 9000, '2000-03-10');
+SELECT * FROM sales_range116 PARTITION (sales_jan2000);
+
+-- 4. List Partitioning (by region)
+CREATE TABLE sales_list116 (
+    salesman_id INT,
+    salesman_name VARCHAR(30),
+    region VARCHAR(20),
+    sales_amount INT
+) PARTITION BY LIST COLUMNS(region) (
+    PARTITION p_north VALUES IN ('Delhi', 'Punjab'),
+    PARTITION p_west VALUES IN ('Mumbai', 'Pune'),
+    PARTITION p_south VALUES IN ('Chennai', 'Bangalore')
+);
+
+INSERT INTO sales_list116 VALUES (1, 'Jatin', 'Mumbai', 12000), (2, 'Anil', 'Delhi', 15000);
+SELECT * FROM sales_list116 PARTITION (p_west);
+
+
+
+
+Practical 02: Analytical Queries & Window Functions
+USE adbms_lab;
+
+-- 1. Create & populate SSB116
+CREATE TABLE SSB116 (
+    emp_no INTEGER, dep_no INTEGER, bdate DATE,
+    salary INTEGER, comm INTEGER, job VARCHAR(20)
+);
+
+INSERT INTO SSB116 (emp_no, dep_no, bdate, salary, comm, job) VALUES
+(101, 10, '1982-01-12', 22000, 1000, 'clerk'),
+(102, 10, '1983-02-13', 33000, 2000, 'clerk'),
+(103, 10, '1984-03-14', 44000, 200, 'clerk'),
+(104, 20, '1987-04-15', 55000, 3000, 'manager'),
+(105, 20, '1982-06-14', 38000, 4500, 'manager'),
+(106, 20, '1988-08-15', 44000, 500, 'manager'),
+(107, 10, '1981-12-31', 58000, 8000, 'manager'),
+(108, 20, '1988-07-25', 49000, 700, 'clerk');
+
+SELECT * FROM SSB116;
+
+-- 2. ROLLUP & Partial ROLLUP
+SELECT COALESCE(CAST(dep_no AS CHAR), 'ALL_DEPARTMENTS') AS dep_no,
+       COALESCE(job, 'ALL_JOBS') AS job,
+       COUNT(*) AS cnt, SUM(salary) AS sum_salary
+FROM SSB116 GROUP BY dep_no, job WITH ROLLUP;
+
+SELECT dep_no, job, SUM(salary) AS sum_salary
+FROM SSB116 WHERE dep_no IN (10, 20) GROUP BY dep_no, job WITH ROLLUP;
+
+-- 3. CUBE (via UNION ALL)
+(SELECT dep_no, job, COUNT(*) AS cnt, SUM(salary) AS sum_salary FROM SSB116 GROUP BY dep_no, job)
+UNION ALL
+(SELECT dep_no, NULL AS job, COUNT(*) AS cnt, SUM(salary) AS sum_salary FROM SSB116 GROUP BY dep_no)
+UNION ALL
+(SELECT NULL AS dep_no, job, COUNT(*) AS cnt, SUM(salary) AS sum_salary FROM SSB116 GROUP BY job)
+UNION ALL
+(SELECT NULL AS dep_no, NULL AS job, COUNT(*) AS cnt, SUM(salary) AS sum_salary FROM SSB116);
+
+-- 4. Update salaries
+UPDATE SSB116 SET salary = 33000 WHERE emp_no = 101;
+UPDATE SSB116 SET salary = 44000 WHERE emp_no = 105;
+SELECT * FROM SSB116 ORDER BY emp_no;
+
+-- 5. FIRST, LAST, LEAD, LAG, RANK, DENSE_RANK
+SELECT dep_no, salary, MAX(salary) OVER (PARTITION BY dep_no) AS max_salary_in_dept FROM SSB116 ORDER BY dep_no, salary DESC, emp_no;
+SELECT dep_no, salary, MIN(salary) OVER (PARTITION BY dep_no) AS min_salary_in_dept FROM SSB116 ORDER BY dep_no, salary DESC, emp_no;
+
+SELECT emp_no, bdate, LEAD(bdate, 1) OVER (ORDER BY bdate) AS next_bdate FROM SSB116 ORDER BY bdate;
+SELECT emp_no, bdate, LAG(bdate, 1) OVER (ORDER BY bdate) AS prev_bdate FROM SSB116 ORDER BY bdate;
+
+SELECT emp_no, dep_no, salary, comm, RANK() OVER (PARTITION BY dep_no ORDER BY salary) AS Rnk FROM SSB116;
+SELECT emp_no, dep_no, salary, comm, DENSE_RANK() OVER (PARTITION BY dep_no ORDER BY salary) AS RK FROM SSB116;
+
+-- 6. Window frames (PRECEDING, FOLLOWING, ROWS BETWEEN)
+CREATE TABLE emp116 (
+    eno INTEGER, ename VARCHAR(20), salary INTEGER,
+    dname VARCHAR(20), comm INTEGER, dno INTEGER
+);
+
+INSERT INTO emp116 VALUES
+(116, 'jatin', 800000, 'IT', 5000, 10), (117, 'krishna', 787452, 'IT', 3000, 10),
+(118, 'ram', 450000, 'IT', 3500, 10), (119, 'sohan', 500000, 'SALES', 3700, 20),
+(120, 'mandar', 600000, 'SALES', 4000, 20), (121, 'jainam', 550000, 'SALES', 2800, 20),
+(122, 'sachin', 500000, 'SALES', 2500, 20), (123, 'anil', 560000, 'SALES', 3800, 20),
+(124, 'shaam', 350000, 'HR', 2000, 30), (125, 'nishant', 400000, 'HR', 4000, 30);
+
+-- 1 preceding row
+SELECT eno, ename, dno, salary, SUM(salary) OVER (PARTITION BY dno ORDER BY dno ROWS 1 PRECEDING) AS total FROM emp116 ORDER BY dno;
+
+-- 2 preceding rows
+SELECT eno, ename, dno, salary, SUM(salary) OVER (PARTITION BY dno ORDER BY dno ROWS 2 PRECEDING) AS total FROM emp116 ORDER BY dno;
+
+-- Current + 1 following row
+SELECT eno, ename, dno, salary, SUM(salary) OVER (PARTITION BY dno ORDER BY salary ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING) AS total FROM emp116 ORDER BY dno;
+
+-- 3 preceding + 1 following row
+SELECT eno, ename, dno, salary, SUM(salary) OVER (PARTITION BY dno ORDER BY salary ROWS BETWEEN 3 PRECEDING AND 1 FOLLOWING) AS total_sal FROM emp116 ORDER BY dno, salary;
+
+
+
+
+
+Practical 03: Abstract Data Types (Composite Attributes)
+USE adbms_lab;
+
+-- Create table with composite name & address fields
+CREATE TABLE customer116 (
+    c_id INT PRIMARY KEY,
+    fname VARCHAR(10), mname VARCHAR(10), lname VARCHAR(10),
+    street VARCHAR(100), city VARCHAR(50), pincode VARCHAR(20),
+    c_phno VARCHAR(20)
+);
+
+-- Insert sample records
+INSERT INTO customer116 VALUES
+(1, 'jatin', 's', 'talavdekar', 'Manjarli', 'Badlapur', '421503', '1564564565'),
+(2, 'sohan', 'a', 'kulkarni', 'nagari', 'bhandup', '420003', '1864561412'),
+(3, 'aditya', 'r', 'kapoor', 'sena road', 'dadar', '420003', '1999961412'),
+(4, 'anil', 'a', 'soni', 'bapat road', 'bandra', '420003', '1978787612'),
+(5, 'mohan', 'w', 'mhatre', 'green park', 'ghatkopar', '436003', '1978779812');
+
+-- Query records & combine full name
+SELECT * FROM customer116;
+DESCRIBE customer116;
+SELECT fname FROM customer116 WHERE c_id = 1;
+SELECT fname, mname, lname FROM customer116;
+SELECT CONCAT_WS(' ', fname, mname, lname) AS full_name FROM customer116;
