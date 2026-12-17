@@ -1,0 +1,577 @@
+Practical 01Aim: Create an application to demonstrate Node.js Modules.   Folder: node-practicals | File: practical1.js | Run: node practical1.js → open http://localhost:4000JavaScriptconst http = require("http");
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "content-type": "text/plain" });
+  res.end("***Welcome to Node.js Batch B1***");
+});
+
+server.listen(4000);
+Practical 02Aim: Create an application to demonstrate various Node.js Events.   Folder: node-practicalsFile: practical2_ex1.js (Simple Event Emission) | Run: node practical2_ex1.jsJavaScriptconst EventEmitter = require('events');
+const myEmitter = new EventEmitter();
+
+myEmitter.on('welcome', (name) => {
+  console.log(`Welcome, ${name}!`);
+});
+
+myEmitter.emit('welcome', 'Batch B1');
+File: practical2_ex2.js (One-Time Listener with once) | Run: node practical2_ex2.jsJavaScriptconst EventEmitter = require('events');
+const myEmitter = new EventEmitter();
+
+myEmitter.once('startEvent', () => {
+  console.log('Event triggered only one time.');
+});
+
+myEmitter.emit('startEvent');
+myEmitter.emit('startEvent');
+File: practical2_ex3.js (Listening to Multiple Events) | Run: node practical2_ex3.jsJavaScriptconst EventEmitter = require('events');
+const myEmitter = new EventEmitter();
+
+myEmitter.on('stepOne', () => {
+  console.log('Step One Executed');
+});
+
+myEmitter.on('stepTwo', () => {
+  console.log('Step Two Executed');
+});
+
+myEmitter.emit('stepOne');
+myEmitter.emit('stepTwo');
+File: practical2_ex4.js (Removing Listener) | Run: node practical2_ex4.jsJavaScriptconst EventEmitter = require('events');
+const myEmitter = new EventEmitter();
+
+function listenerOne(message) {
+  console.log(`Observer One Got: ${message}`);
+}
+
+function listenerTwo(message) {
+  console.log(`Observer Two Got: ${message}`);
+}
+
+myEmitter.on('alert', listenerOne);
+myEmitter.on('alert', listenerTwo);
+
+myEmitter.emit('alert', 'Server started!');
+myEmitter.removeListener('alert', listenerTwo);
+myEmitter.emit('alert', 'Server updated!');
+Practical 03Aim: Create an application to demonstrate Node.js Functions.   Folder: node-practicals (create notes.txt first—or run practical4_write.js—before running practical3_ex3.js to practical3_ex5.js)File: practical3_ex1.js (Basic Function) | Run: node practical3_ex1.jsJavaScriptfunction greet(name) {
+  return `Welcome, ${name}!`;
+}
+console.log(greet('Web Tech'));
+File: practical3_ex2.js (Arrow Function) | Run: node practical3_ex2.jsJavaScriptconst greet = (name) => `Hi, ${name}!`;
+console.log(greet('Aarav Patil'));
+File: practical3_ex3.js (Callback Function) | Run: node practical3_ex3.jsJavaScriptconst fs = require('fs');
+
+fs.readFile('notes.txt', 'utf8', (err, data) => {
+  if (err) {
+    console.error('Unable to read file:', err);
+    return;
+  }
+  console.log('Data from file:', data);
+});
+File: practical3_ex4.js (Promises) | Run: node practical3_ex4.jsJavaScriptconst fs = require('fs').promises;
+
+fs.readFile('notes.txt', 'utf8')
+  .then((data) => console.log('Data from file:', data))
+  .catch((err) => console.error('Unable to read file:', err));
+File: practical3_ex5.js (Async/Await) | Run: node practical3_ex5.jsJavaScriptconst fs = require('fs').promises;
+
+async function readFile() {
+  try {
+    const data = await fs.readFile('notes.txt', 'utf8');
+    console.log('Data from file:', data);
+  } catch (err) {
+    console.error('Unable to read file:', err);
+  }
+}
+
+readFile();
+Practical 04Aim: Using File Handling demonstrate all basic file operations (Create, write, read, delete).   Folder: node-practicals (run in order: write → read → delete)File: practical4_write.js (Create and Write) | Run: node practical4_write.jsJavaScriptconst fs = require('fs');
+
+fs.writeFile('notes.txt', 'Node.js file handling demo.', (err) => {
+  if (err) {
+    console.error('Error saving file: ', err);
+  } else {
+    console.log('File created and saved successfully.');
+  }
+});
+File: practical4_read.js (Read) | Run: node practical4_read.jsJavaScriptconst fs = require('fs');
+
+fs.readFile('notes.txt', 'utf8', (err, data) => {
+  if (err) {
+    console.error('Error reading file: ', err);
+  } else {
+    console.log('File data: ', data);
+  }
+});
+File: practical4_delete.js (Delete) | Run: node practical4_delete.jsJavaScriptconst fs = require('fs');
+
+fs.unlink('notes.txt', (err) => {
+  if (err) {
+    console.error('Error deleting file: ', err);
+  } else {
+    console.log('File removed successfully.');
+  }
+});
+Practical 05Aim: Create an HTTP Server and perform operations on it.   Folder: node-practicals | File: practical5.js | Run: node practical5.js → test http://localhost:4000/, /write, /read, /unknownJavaScriptconst http = require('http');
+const fs = require('fs');
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Welcome to the Main Dashboard!');
+  } else if (req.url === '/read' && req.method === 'GET') {
+    fs.readFile('notes.txt', 'utf-8', (err, data) => {
+      if (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('Could not read the file.');
+      } else {
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        res.end(data);
+      }
+    });
+  } else if (req.url === '/write' && req.method === 'GET') {
+    fs.writeFile('notes.txt', 'Hello from Node.js Server!', (err) => {
+      if (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        res.end('Could not write to the file.');
+      } else {
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        res.end('Data saved to file successfully.');
+      }
+    });
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Route not found.');
+  }
+});
+
+server.listen(4000, () => {
+  console.log('Server running on port 4000');
+});
+Practical 06Aim: Create an application to establish a connection with MySQL database and perform basic database operations on it.   Folder: mysql_demo (run npm init -y && npm install mysql, start XAMPP MySQL, create database college_db in phpMyAdmin)File: practical6.js | Run: node practical6.jsJavaScriptconst mysql = require('mysql');
+
+const connection = mysql.createConnection({
+  host: 'localhost',
+  user: 'root',
+  password: '',
+  database: 'college_db',
+});
+
+connection.connect((err) => {
+  if (err) {
+    console.error('Error connecting to MySQL: ', err);
+    return;
+  }
+  console.log('Connected to MySQL database!');
+  performDatabaseOperations();
+});
+
+function performDatabaseOperations() {
+  const createTableQuery = `
+    CREATE TABLE IF NOT EXISTS students (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+
+  connection.query(createTableQuery, (err) => {
+    if (err) throw err;
+    console.log('Table created or already exists.');
+
+    const insertQuery = 'INSERT INTO students (name, email) VALUES ?';
+    const values = [
+      ['Aarav Patil', 'aarav.patil@gmail.com'],
+      ['Sneha Kulkarni', 'sneha.k@gmail.com'],
+    ];
+
+    connection.query(insertQuery, [values], (err, result) => {
+      if (err) throw err;
+      console.log('Records inserted: ', result.affectedRows);
+
+      const selectQuery = 'SELECT * FROM students';
+      connection.query(selectQuery, (err, results) => {
+        if (err) throw err;
+        console.log('Data fetched from the database:');
+        console.table(results);
+
+        const updateQuery =
+          "UPDATE students SET email = 'sneha.updated@gmail.com' WHERE name = 'Sneha Kulkarni'";
+        connection.query(updateQuery, (err, result) => {
+          if (err) throw err;
+          console.log('Record updated: ', result.affectedRows);
+
+          const deleteQuery =
+            "DELETE FROM students WHERE name = 'Sneha Kulkarni'";
+          connection.query(deleteQuery, (err, result) => {
+            if (err) throw err;
+            console.log('Record deleted: ', result.affectedRows);
+
+            connection.end((err) => {
+              if (err) throw err;
+              console.log('Database connection closed.');
+            });
+          });
+        });
+      });
+    });
+  });
+}
+Practical 07Aim: Create an application in ReactJS to implement component life cycle.   (Your PDF only contains the React setup commands, so this provides a runnable lifecycle demo.)   Folder: reactProject/my-first-react-app/src | File: practical7.jsJavaScriptimport React, { Component } from 'react';
+
+class LifecycleDemo extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { score: 10 };
+    console.log('1. Constructor called (Mounting)');
+  }
+
+  componentDidMount() {
+    console.log('2. componentDidMount called (Added to DOM)');
+  }
+
+  componentDidUpdate() {
+    console.log('3. componentDidUpdate called (Score:', this.state.score, ')');
+  }
+
+  componentWillUnmount() {
+    console.log('4. componentWillUnmount called (Removed from DOM)');
+  }
+
+  render() {
+    return (
+      <div style={{ textAlign: 'center', marginTop: '40px' }}>
+        <h2>Score: {this.state.score}</h2>
+        <button onClick={() => this.setState({ score: this.state.score + 5 })}>
+          Add 5
+        </button>
+      </div>
+    );
+  }
+}
+
+export default LifecycleDemo;
+Practical 08Aim: Create an application to implement class and functional component in ReactJS.   Folder: reactProject/my-first-react-app/src (uses export default instead of overwriting src/index.js)File: practical8_class.js (Class Component)JavaScriptimport React from 'react';
+
+class Train extends React.Component {
+  render() {
+    return <h1>I am Train Class Component</h1>;
+  }
+}
+
+export default Train;
+File: practical8_func.js (Functional Component)JavaScriptimport React from 'react';
+
+function Train() {
+  return <h1>I am a Train Functional Component!!!</h1>;
+}
+
+export default Train;
+Practical 09Aim: Create an application in ReactJS to import and export the files (components).   Folder: reactProject/my-first-react-app/srcFile: components/Header.jsJavaScriptimport React from 'react';
+
+const Header = () => {
+  return (
+    <header style={{ backgroundColor: '#1e3a5f', color: 'white', padding: '20px', textAlign: 'center' }}>
+      <h1>Welcome to My Web Portal</h1>
+    </header>
+  );
+};
+
+export default Header;
+File: components/Footer.jsJavaScriptimport React from 'react';
+
+const Footer = () => {
+  return (
+    <footer style={{ backgroundColor: '#1e3a5f', padding: '10px', textAlign: 'center', color: 'white', position: 'fixed', width: '100%', bottom: 0 }}>
+      <p>&copy; 2026 My Web Portal. All rights reserved.</p>
+    </footer>
+  );
+};
+
+export default Footer;
+File: practical9.jsJavaScriptimport './App.css';
+import Header from './components/Header';
+import Footer from './components/Footer';
+
+function App() {
+  return (
+    <div>
+      <Header />
+      <main style={{ padding: '20px', textAlign: 'center' }}>
+        <h2>Welcome to the Home Section.</h2>
+        <p>This page combines reusable Header and Footer components.</p>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export default App;
+Practical 10Aim: Create an application to implement state and props.   Folder: reactProject/my-first-react-app/srcFile: practical10_props.js (Props Example)JavaScriptimport './App.css';
+
+function App() {
+  return <Greeting name="Rohan" />;
+}
+
+function Greeting(props) {
+  return <h1>Welcome, {props.name}!</h1>;
+}
+
+export default App;
+File: practical10_state.js (State Example — uses export default instead of overwriting src/index.js)JavaScriptimport React from 'react';
+
+class Car extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      brand: 'Toyota',
+      model: ' Fortuner',
+      color: 'white',
+    };
+  }
+
+  render() {
+    return (
+      <div>
+        <h1>My {this.state.brand}</h1>
+        <p>
+          It is a {this.state.color}
+          {this.state.model}.
+        </p>
+      </div>
+    );
+  }
+}
+
+export default Car;
+Practical 11Aim: Create an application in ReactJS to use DOM events.   Folder: reactProject/my-first-react-app/src | File: practical11.jsJavaScriptimport React, { useState } from 'react';
+
+function EventDemo() {
+  const [text, setText] = useState('');
+  const [hoverMessage, setHoverMessage] = useState('');
+
+  const handleClick = () => {
+    alert('Action button pressed!');
+  };
+
+  const handleChange = (e) => {
+    setText(e.target.value);
+  };
+
+  const handleMouseOver = () => {
+    setHoverMessage('Mouse is inside the box!');
+  };
+
+  const handleMouseOut = () => {
+    setHoverMessage('');
+  };
+
+  return (
+    <div>
+      <h2>ReactJS Event Handling Lab</h2>
+      <button onClick={handleClick}>Press Here</button>
+      <br /><br />
+      <div style={{ marginBottom: '20px' }}>
+        <input
+          type="text"
+          placeholder="Enter your city..."
+          value={text}
+          onChange={handleChange}
+        />
+        <p>Entered text: {text}</p>
+      </div>
+      <div
+        style={{
+          width: '320px',
+          height: '110px',
+          backgroundColor: 'lightgreen',
+          textAlign: 'center',
+          lineHeight: '110px',
+          border: '1px solid green',
+        }}
+        onMouseOver={handleMouseOver}
+        onMouseOut={handleMouseOut}
+      >
+        Move cursor here!
+      </div>
+      <p>{hoverMessage}</p>
+    </div>
+  );
+}
+
+export default EventDemo;
+Practical 12Aim: Create an application in ReactJS form and add client and server side validation.   Folder: reactProject/my-first-react-app/src | File: practical12.jsJavaScriptimport React, { useState } from 'react';
+
+function InputField({ label, type, value, onChange, style }) {
+  return (
+    <div>
+      <label>{label}:</label>
+      <br />
+      <input type={type} value={value} onChange={onChange} style={style} />
+    </div>
+  );
+}
+
+function App() {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [message, setMessage] = useState('');
+
+  const inputStyle = {
+    margin: '5px 0',
+    padding: '5px',
+    width: '240px',
+  };
+
+  const validateForm = () => {
+    const { name, email, phone, password, confirmPassword } = formData;
+    if (!name || !email || !phone || !password || !confirmPassword) {
+      setMessage('Please fill in all fields.');
+      return false;
+    }
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setMessage('Please enter a valid email address.');
+      return false;
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      setMessage('Phone number must contain exactly 10 digits.');
+      return false;
+    }
+    if (password.length < 8) {
+      setMessage('Password must be at least 8 characters long.');
+      return false;
+    }
+    if (password !== confirmPassword) {
+      setMessage('Passwords do not match.');
+      return false;
+    }
+    return true;
+  };
+
+  const fakeServerCheck = async (email) => {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        if (email === 'admin@college.edu') {
+          resolve('Email is already registered (Server-side validation).');
+        } else {
+          resolve('Registration completed successfully!');
+        }
+      }, 1000);
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMessage('');
+    if (validateForm()) {
+      const res = await fakeServerCheck(formData.email);
+      setMessage(res);
+    }
+  };
+
+  return (
+    <div style={{ textAlign: 'center', marginTop: '40px', fontFamily: 'Arial' }}>
+      <h2>Student Registration Form</h2>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          display: 'inline-block',
+          border: '1px solid gray',
+          padding: '15px 25px',
+          borderRadius: '6px',
+          backgroundColor: '#eef4ff',
+          textAlign: 'left',
+        }}
+      >
+        <InputField
+          label="Name"
+          type="text"
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          style={inputStyle}
+        />
+        <InputField
+          label="Email"
+          type="text"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          style={inputStyle}
+        />
+        <InputField
+          label="Phone"
+          type="text"
+          value={formData.phone}
+          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+          style={inputStyle}
+        />
+        <InputField
+          label="Password"
+          type="password"
+          value={formData.password}
+          onChange={(e) =>
+            setFormData({ ...formData, password: e.target.value })
+          }
+          style={inputStyle}
+        />
+        <InputField
+          label="Confirm Password"
+          type="password"
+          value={formData.confirmPassword}
+          onChange={(e) =>
+            setFormData({ ...formData, confirmPassword: e.target.value })
+          }
+          style={inputStyle}
+        />
+        <button
+          type="submit"
+          style={{
+            marginTop: '10px',
+            padding: '6px 12px',
+            border: 'none',
+            backgroundColor: '#28a745',
+            color: 'white',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          Register
+        </button>
+        {message && (
+          <p
+            style={{
+              marginTop: '10px',
+              color: message.includes('successfully') ? 'green' : 'red',
+            }}
+          >
+            {message}
+          </p>
+        )}
+      </form>
+    </div>
+  );
+}
+
+export default App;
+Runner File for Practicals 07–12 (src/App.js)Paste this once into reactProject/my-first-react-app/src/App.js, run npm start inside my-first-react-app, and uncomment only the practical you want to display:JavaScriptimport './App.css';
+
+// Uncomment ONLY the practical you want to run:
+import Practical from './practical7';
+// import Practical from './practical8_class';
+// import Practical from './practical8_func';
+// import Practical from './practical9';
+// import Practical from './practical10_props';
+// import Practical from './practical10_state';
+// import Practical from './practical11';
+// import Practical from './practical12';
+
+function App() {
+  return <Practical />;
+}
+
+export default App;
